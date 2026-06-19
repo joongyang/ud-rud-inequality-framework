@@ -17,7 +17,7 @@ The package bypasses the geometric vulnerabilities of cumulative rank-based indi
 Clone the repository and ensure you have the required dependencies installed:
 
 ```bash
-git clone [https://github.com/yourusername/ud-rud-inequality-framework.git](https://github.com/yourusername/ud-rud-inequality-framework.git)
+git clone [https://github.com/joongyang/ud-rud-inequality-framework.git](https://github.com/joongyang/ud-rud-inequality-framework.git)
 cd ud-rud-inequality-framework
 pip install pandas numpy
 ```
