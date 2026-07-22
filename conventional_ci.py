@@ -4,27 +4,38 @@ def compute_weighted_ci(y, s, omega):
     """
     Computes the conventional survey-weighted Concentration Index (CI_w).
     
+    In the context of the manuscript (Section 2), this function calculates the 
+    baseline metric that suffers from the "information mixture" (Problem 1) 
+    and "ambiguous interpretation" (Problem 6) flaws.
+    
     Parameters:
     -----------
     y : array-like
-        Focal variable (e.g., healthcare expenditure).
+        Raw focal variable (e.g., healthcare expenditure, y_i).
     s : array-like
-        SES variable (e.g., disposable income).
+        SES variable (e.g., disposable income, s_i).
     omega : array-like
-        Survey weights.
+        Survey weights (f_i or w_i).
+        
+    Returns:
+    --------
+    mean_y_w : float
+        The survey-weighted mean of the focal variable.
+    ci_w : float
+        The conventional Concentration Index.
     """
     y = np.asarray(y)
     s = np.asarray(s)
     omega = np.asarray(omega)
     
-    # 1. Rank the data by SES (s)
+    # 1. Rank the data by SES (s_i)
     sort_idx = np.argsort(s)
     y_sorted = y[sort_idx]
     s_sorted = s[sort_idx]
     omega_sorted = omega[sort_idx]
     
-    # 2. Calculate fractional rank (r_i)
-    # The cumulative share of the population weights
+    # 2. Calculate fractional rank (r_i) 
+    # (Manuscript Problem 2: Loss of Information by compressing cardinal SES)
     cum_omega = np.cumsum(omega_sorted)
     total_omega = np.sum(omega_sorted)
     r = (cum_omega - 0.5 * omega_sorted) / total_omega
