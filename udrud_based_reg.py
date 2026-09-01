@@ -24,44 +24,48 @@ class RUDSocioeconomicModel:
         omega_val = omega[valid_mask]
         
         x = y_val - gamma
-        
+
         # Section 4.1, Step 4: Standardization (z_i and t_i)
-        mean_x_w = np.average(x, weights=omega_val)
+        mean_y_w = np.average(y_val, weights=omega_val)
         mean_s_w = np.average(s_val, weights=omega_val)
-        
-        z = x / mean_x_w
+
+        z = x / mean_y_w
         t = s_val / mean_s_w
         
+        # Calculate the true mean of z
+        mean_z_w = np.average(z, weights=omega_val)
+        mean_t_w = 1.0 # t_i is still scaled by its own mean, so this remains 1
+
         # Section 4.3: WLS Regression (Equation 9: z_i = \alpha + \beta t_i + \epsilon_i)
-        cov_zt_w = np.average((z - 1) * (t - 1), weights=omega_val)
-        var_t_w = np.average((t - 1)**2, weights=omega_val)
-        
+        cov_zt_w = np.average((z - mean_z_w) * (t - mean_t_w), weights=omega_val)
+        var_t_w = np.average((t - mean_t_w)**2, weights=omega_val)
+
         self.beta_ = cov_zt_w / var_t_w
-        self.alpha_ = 1 - (self.beta_ * 1) # Because \bar{z}_w = \bar{t}_w = 1
-        
+        self.alpha_ = mean_z_w - (self.beta_ * mean_t_w) 
+
         # Section 3: Axiomatic Partitioning of Total Inequality
         # 1. Total Inequality (I_Total)
         i_total = np.average(z**2, weights=omega_val)
-        
+
         # 2. Within-Distribution Share (I_Within)
-        i_within = np.average((z - 1)**2, weights=omega_val)
+        i_within = np.average((z - mean_z_w)**2, weights=omega_val)
         i_within_share = i_within / i_total
-        
+
         # 3. Systematic Variation Share of Within-Distribution Inequality (I_{SES, Within})
         i_ses_within = (self.beta_**2) * var_t_w
         sys_var_share = i_ses_within / i_within
-        
+
         # 4. SES-Explained Share of Total Inequality (I_{SES, Total})
         ses_explained_total = i_ses_within / i_total
-        
+
         self.indices_ = {
             'Total Inequality': i_total,
-            'Distance-to-Mean Component': 1.0, # \bar{z}_w^2 is 1.0
+            'Distance-to-Mean Component': mean_z_w**2, 
             'Within-Distribution Share': i_within_share,
             'Systematic Variation Share': sys_var_share,
             'SES-Explained Share': ses_explained_total
         }
-        
+                
         return self
 
     def summary(self):
